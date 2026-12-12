@@ -1,10 +1,56 @@
 "use client"
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import LandingMetrics from "@/components/common/landing-metrics";
 import PublicNotices from "@/components/common/public-notices";
 
+const HERO_SLIDE_INTERVAL_MS = 10_000;
+const HERO_SLIDE_LABELS = [
+  "Connected hospital care",
+  "Digital queue check-in",
+  "Online video consultation",
+  "Specialist family care",
+];
+
+function HeroSlide({
+  src,
+  alt,
+  active,
+  priority = false,
+}: {
+  src: string;
+  alt: string;
+  active: boolean;
+  priority?: boolean;
+}) {
+  return (
+    <div
+      className={`landing-hero__slide${active ? " landing-hero__slide--active" : ""}`}
+      aria-hidden={!active}
+    >
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes="(max-width: 900px) 94vw, 52vw"
+        priority={priority}
+      />
+    </div>
+  );
+}
+
 export default function PublicLanding() {
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % HERO_SLIDE_LABELS.length);
+    }, HERO_SLIDE_INTERVAL_MS);
+
+    return () => window.clearInterval(timer);
+  }, [activeSlide]);
+
   return (
     <>
       <section className="landing-hero">
@@ -53,13 +99,45 @@ export default function PublicLanding() {
 
             <figure className="landing-hero__image-frame">
               <div className="landing-hero__image">
-                <Image
+                <HeroSlide
                   src="/images/hero-doctor-1000.jpg"
                   alt="A smiling doctor talking with a patient, with MediChannel connecting hospitals, clinics, laboratories and patients"
-                  fill
-                  sizes="(max-width: 900px) 94vw, 52vw"
+                  active={activeSlide === 0}
                   priority
                 />
+                <HeroSlide
+                  src="/images/hero-queue-digital.jpg"
+                  alt="A hospital coordinator helping a patient check in with digital queue tickets at Lanka Care Hospital"
+                  active={activeSlide === 1}
+                />
+                <HeroSlide
+                  src="/images/hero-online-consultation.jpg"
+                  alt="A smiling doctor conducting a live online video consultation with a patient"
+                  active={activeSlide === 2}
+                />
+                <HeroSlide
+                  src="/images/hero-specialist-care.jpg"
+                  alt="A specialist doctor walking a patient and family member through a digital care plan"
+                  active={activeSlide === 3}
+                />
+                <div
+                  className="landing-hero__dots"
+                  role="group"
+                  aria-label="Hero showcase slides"
+                >
+                  {HERO_SLIDE_LABELS.map((label, index) => (
+                    <button
+                      key={label}
+                      type="button"
+                      className={`landing-hero__dot${
+                        activeSlide === index ? " landing-hero__dot--active" : ""
+                      }`}
+                      aria-label={`Show slide ${index + 1}: ${label}`}
+                      aria-pressed={activeSlide === index}
+                      onClick={() => setActiveSlide(index)}
+                    />
+                  ))}
+                </div>
               </div>
             </figure>
           </div>
